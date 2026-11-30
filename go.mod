@@ -10,7 +10,7 @@ require (
 	github.com/bborbe/kafka v1.30.4
 	github.com/bborbe/kv v1.21.31
 	github.com/bborbe/log v1.7.10
-	github.com/bborbe/maintainer v0.52.1
+	github.com/bborbe/maintainer v0.52.2
 	github.com/bborbe/parse v1.12.9
 	github.com/bborbe/run v1.13.0
 	github.com/bborbe/sentry v1.11.1
