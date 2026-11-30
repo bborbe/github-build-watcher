@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## v0.9.3
 
 - fix: `github_build_watcher_rate_limit_remaining` no longer reports `0` before any core-bucket response has been observed. The gauge is registered at init and therefore exported a zero the moment the process started, so a pod whose startup call was throttled (a header-less 429) raised `RateLimitRemainingCritical` and `RateLimitRemainingLow` against an unmeasured quota. It now publishes `NaN` until the first reading arrives, and a measured `0` is still published as `0`. The reading is also published at the end of the poll instead of before it.
 
