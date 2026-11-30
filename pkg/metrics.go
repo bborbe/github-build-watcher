@@ -4,7 +4,11 @@
 
 package pkg
 
-import "github.com/prometheus/client_golang/prometheus"
+import (
+	"math"
+
+	"github.com/prometheus/client_golang/prometheus"
+)
 
 //counterfeiter:generate -o ../mocks/metrics.go --fake-name Metrics . Metrics
 
@@ -31,6 +35,11 @@ type Metrics interface {
 	// for the shared GitHub App installation token, as read from the last
 	// core-bucket API response's X-RateLimit-Remaining header.
 	SetRateLimitRemaining(remaining int)
+	// SetRateLimitUnmeasured records that no core-bucket response has been
+	// observed yet, by publishing NaN. NaN is the only value that keeps a
+	// `remaining < N` alert quiet without claiming a reading; the gauge is
+	// registered at init and therefore exports 0 until something sets it.
+	SetRateLimitUnmeasured()
 	// IncWebhookDelivery increments the webhook delivery counter with the given result label.
 	// result: "success", "skip"
 	IncWebhookDelivery(result string)
@@ -175,6 +184,13 @@ func (m *buildPrometheusMetrics) SetCurrentRedRepos(count float64) {
 
 func (m *buildPrometheusMetrics) SetRateLimitRemaining(remaining int) {
 	buildRateLimitRemaining.Set(float64(remaining))
+}
+
+// SetRateLimitUnmeasured publishes NaN so an unmeasured gauge cannot satisfy a
+// `remaining < N` alert. The gauge is registered at init and exports 0 before
+// any setter runs, so skipping the setter is not enough.
+func (m *buildPrometheusMetrics) SetRateLimitUnmeasured() {
+	buildRateLimitRemaining.Set(math.NaN())
 }
 
 func (m *buildPrometheusMetrics) IncWebhookDelivery(result string) {
