@@ -99,12 +99,15 @@ type GitHubClient interface {
 
 	// RateLimitRemaining returns the requests remaining in the current primary
 	// rate-limit window, as reported by the last core-bucket API response's
-	// X-RateLimit-Remaining header. Zero until the first request populates it.
-	// The build watcher shares the GitHub App installation token with the
-	// pr/release watchers, so this reading reflects the shared 12,500/hour
-	// budget — the metric built from this closes the monitoring blind spot for
-	// this consumer.
-	RateLimitRemaining() int
+	// X-RateLimit-Remaining header, and whether such a response has been
+	// observed at all. The bool is false until the first core-bucket header
+	// arrives; a caller must not publish the zero value as a reading, because
+	// "not measured yet" is not "quota exhausted".
+	//
+	// The build watcher runs its own GitHub App (APP_ID 4748047 dev / 4748049
+	// prod), not the shared App used by the pr/release watchers, so this
+	// reading covers only this watcher's bucket.
+	RateLimitRemaining() (remaining int, measured bool)
 }
 
 // NewGitHubClient returns a GitHubClient backed by the real GitHub API.
@@ -167,18 +170,20 @@ type githubClient struct {
 	client        *gogithub.Client
 	mu            sync.Mutex
 	rateRemaining int
+	rateMeasured  bool
 }
 
 func (c *githubClient) setRateRemaining(n int) {
 	c.mu.Lock()
 	c.rateRemaining = n
+	c.rateMeasured = true
 	c.mu.Unlock()
 }
 
-func (c *githubClient) RateLimitRemaining() int {
+func (c *githubClient) RateLimitRemaining() (int, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.rateRemaining
+	return c.rateRemaining, c.rateMeasured
 }
 
 // rateCapturingTransport wraps an http.RoundTripper and records the primary

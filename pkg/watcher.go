@@ -140,7 +140,17 @@ type buildWatcher struct {
 }
 
 func (w *buildWatcher) Poll(ctx context.Context, force bool, scope string) error {
-	defer w.metrics.SetRateLimitRemaining(w.githubClient.RateLimitRemaining())
+	// Publish the rate-limit reading at the END of the poll, and only when a
+	// core-bucket header has actually been observed. A defer with a plain
+	// argument would read the value before the poll body ran, and would publish
+	// the zero-valued field as a reading on a fresh process.
+	defer func() {
+		if remaining, measured := w.githubClient.RateLimitRemaining(); measured {
+			w.metrics.SetRateLimitRemaining(remaining)
+		} else {
+			w.metrics.SetRateLimitUnmeasured()
+		}
+	}()
 
 	cursor, err := LoadCursor(ctx, w.cursorPath)
 	if err != nil {
