@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- chore: update github.com/bborbe/agent to v0.150.0, github.com/bborbe/cqrs to v0.6.19, github.com/bborbe/http to v1.28.3, github.com/bborbe/kafka to v1.30.5, github.com/bborbe/kv to v1.21.32, github.com/bborbe/log to v1.7.11, github.com/bborbe/parse to v1.12.10, github.com/bborbe/time to v1.27.31, github.com/onsi/ginkgo/v2 to v2.35.0
+
 ## v0.9.3
 
 - fix: `github_build_watcher_rate_limit_remaining` no longer reports `0` before any core-bucket response has been observed. The gauge is registered at init and therefore exported a zero the moment the process started, so a pod whose startup call was throttled (a header-less 429) raised `RateLimitRemainingCritical` and `RateLimitRemainingLow` against an unmeasured quota. It now publishes `NaN` until the first reading arrives, and a measured `0` is still published as `0`. The reading is also published at the end of the poll instead of before it.
