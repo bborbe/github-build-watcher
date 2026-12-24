@@ -6,3 +6,7 @@
 /github-build
 /vendor/
 /github-build-watcher
+/.dark-factory.lock
+/.dark-factory.log
+/prompts/log
+/specs/log
