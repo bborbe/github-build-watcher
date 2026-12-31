@@ -273,6 +273,25 @@ var _ = Describe("rateCapturingTransport per-caller counters", func() {
 		Expect(rateLimited(labels, GitHubAPIBucketCore, GitHubAPIClassUnclassified)).To(Equal(0.0))
 	})
 
+	It("classifies from the body wording over the header signal", func() {
+		tr := &rateCapturingTransport{
+			inner: roundTripFunc(func(*http.Request) (*http.Response, error) {
+				return rateLimitResponse(
+					http.StatusForbidden,
+					map[string]string{"X-RateLimit-Remaining": "0"},
+					`{"message":"You have exceeded a secondary rate limit"}`,
+				), nil
+			}),
+			set:      func(int) {},
+			recorder: NewGitHubAPIRecorder(labels),
+		}
+
+		doRequest(tr, "https://api.github.com/repos/o/r")
+
+		Expect(rateLimited(labels, GitHubAPIBucketCore, GitHubAPIClassSecondary)).To(Equal(1.0))
+		Expect(rateLimited(labels, GitHubAPIBucketCore, GitHubAPIClassPrimary)).To(Equal(0.0))
+	})
+
 	It("leaves the response body readable for the caller after classifying", func() {
 		const body = `{"message":"API rate limit exceeded"}`
 		resp := rateLimitResponse(
