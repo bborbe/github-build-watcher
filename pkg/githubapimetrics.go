@@ -44,7 +44,11 @@ const (
 var (
 	githubAPIBuckets  = []string{GitHubAPIBucketCore, GitHubAPIBucketSearch, GitHubAPIBucketGraphQL}
 	githubAPIOutcomes = []string{githubAPIOutcomeSuccess, githubAPIOutcomeError}
-	githubAPIClasses  = []string{GitHubAPIClassPrimary, GitHubAPIClassSecondary, GitHubAPIClassUnclassified}
+	githubAPIClasses  = []string{
+		GitHubAPIClassPrimary,
+		GitHubAPIClassSecondary,
+		GitHubAPIClassUnclassified,
+	}
 
 	githubAPICallsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "github_api_calls_total",
